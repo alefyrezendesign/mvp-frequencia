@@ -391,7 +391,7 @@ const RegisterView: React.FC<RegisterViewProps> = ({ store, selectedUnit, select
               <h3 className="text-xl font-black text-white mb-2">Marcar Faltas?</h3>
               <p className="text-sm text-zinc-500 mb-8 font-medium">Deseja marcar os {pendingMembers.length} membros restantes como FALTA?</p>
               <div className="space-y-3">
-                <button onClick={async () => {
+                <button disabled={store.pendingWrites > 0} onClick={async () => {
                   try {
                     await store.batchUpdateAttendance(pendingMembers.map((m: any) => ({
                       id: crypto.randomUUID(),
@@ -427,7 +427,7 @@ const RegisterView: React.FC<RegisterViewProps> = ({ store, selectedUnit, select
               <textarea autoFocus className="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-4 text-sm min-h-[140px] text-white outline-none focus:ring-1 focus:ring-purple-600" placeholder="Motivo da falta..." value={justificationText} onChange={(e) => setJustificationText(e.target.value)} />
               <div className="flex gap-3 mt-6">
                 <button onClick={() => setShowJustifyModal(null)} className="flex-1 py-3 text-zinc-500 font-bold uppercase text-xs hover:text-zinc-300">Cancelar</button>
-                <button onClick={() => { store.updateAttendance({ memberId: showJustifyModal, date: selectedDate, unitId: selectedUnit.id, status: AttendanceStatus.JUSTIFIED, justificationText }); setShowJustifyModal(null); setShowToast(true); }} className="flex-1 bg-purple-600 py-3 rounded-xl font-bold shadow-lg text-white uppercase text-xs hover:bg-purple-500 active:scale-95 transition-all">Confirmar</button>
+                <button disabled={store.pendingWrites > 0} onClick={async () => { try { await store.updateAttendance({ memberId: showJustifyModal, date: selectedDate, unitId: selectedUnit.id, status: AttendanceStatus.JUSTIFIED, justificationText }); setShowJustifyModal(null); setShowToast(true); } catch { /* erro exibido pelo store; mantém o texto */ } }} className="flex-1 bg-purple-600 py-3 rounded-xl font-bold shadow-lg text-white uppercase text-xs hover:bg-purple-500 active:scale-95 transition-all">Confirmar</button>
               </div>
             </motion.div>
           </div>
@@ -528,3 +528,4 @@ const ActionButton = ({ children, onClick, active, variant }: any) => {
 };
 
 export default RegisterView;
+

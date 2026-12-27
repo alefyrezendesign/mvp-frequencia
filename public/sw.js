@@ -1,4 +1,4 @@
-const CACHE_NAME = 'church-app-v9';
+const CACHE_NAME = 'church-app-v10';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -19,7 +19,7 @@ self.addEventListener('activate', event => {
     caches.keys().then(cacheNames => {
       return Promise.all(
         cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.startsWith('church-app-') && cacheName !== CACHE_NAME) {
             return caches.delete(cacheName); // Limpa caches antigos
           }
         })
@@ -32,8 +32,12 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
 
+  // Nunca intercepta nem armazena requisições externas (incluindo Supabase)
+  // ou gravações; o navegador comunica diretamente com o servidor.
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
   // 1. HTML: Network First (Sempre tenta pegar a versão nova do site)
-  if (request.headers.get('accept').includes('text/html')) {
+  if ((request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(request)
         .then(response => {
@@ -48,7 +52,7 @@ self.addEventListener('fetch', event => {
           });
           return response;
         })
-        .catch(() => caches.match(request)) // Offline fallback
+        .catch(async () => (await caches.match(request)) || (await caches.match('/index.html')) || Response.error()) // Offline fallback
     );
     return;
   }
@@ -80,7 +84,8 @@ self.addEventListener('fetch', event => {
           }
           return networkResponse;
         });
-        return cachedResponse || fetchPromise;
+        if (cachedResponse) { event.waitUntil(fetchPromise.catch(() => undefined)); return cachedResponse; }
+        return fetchPromise;
       })
     );
     return;
@@ -90,3 +95,4 @@ self.addEventListener('fetch', event => {
   // NÃO FAZ CACHE DE NADA QUE NÃO SEJA O PRÓPRIO SITE OU ASSETS LISTADOS ACIMA
   event.respondWith(fetch(request));
 });
+

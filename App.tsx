@@ -137,6 +137,20 @@ const App: React.FC = () => {
         onLogout={handleLogout}
       />
 
+      {/* Estado real da frequência, separado do cache do dispositivo. */}
+      <div role="status" aria-live="polite" className="flex items-center justify-center gap-2 px-4 py-2 text-xs bg-zinc-950 border-b border-zinc-800">
+        {store.pendingWrites > 0 ? (
+          <span className="text-purple-300">Salvando frequência no banco...</span>
+        ) : store.attendanceSync === 'synced' ? (
+          <span className="text-emerald-400">Frequência sincronizada</span>
+        ) : (
+          <>
+            <span className="text-amber-400">Frequência não sincronizada. Dados podem estar desatualizados.</span>
+            <button className="text-purple-300 underline shrink-0" onClick={() => void store.refreshAttendance()}>Tentar novamente</button>
+          </>
+        )}
+      </div>
+
       {/* ÁREA DE CONTEÚDO COM ROLAGEM PRÓPRIA */}
       <main className="flex-1 overflow-y-auto pt-4 px-4 pb-32 md:px-8 max-w-5xl mx-auto w-full scroll-smooth">
         <AnimatePresence mode="wait">
@@ -153,3 +167,4 @@ const App: React.FC = () => {
 };
 
 export default App;
+
